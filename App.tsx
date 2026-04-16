@@ -13,7 +13,8 @@ import {
   StatusBar,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Settings, ShieldAlert, Heart, Send } from 'lucide-react-native';
+import { Settings, ShieldAlert, Heart, Send, Copy } from 'lucide-react-native';
+import * as Clipboard from 'expo-clipboard';
 
 import {
   saveApiKey,
@@ -122,6 +123,10 @@ export default function App() {
     setMode((prev) => (prev === 'CARING' ? 'ENEMY' : 'CARING'));
   };
 
+  const handleCopy = async (text: string) => {
+    await Clipboard.setStringAsync(text);
+  };
+
   const renderBubble = ({ item }: { item: ChatMessage }) => {
     const isUser = item.role === 'user';
     return (
@@ -131,7 +136,9 @@ export default function App() {
           isUser ? styles.bubbleWrapperUser : styles.bubbleWrapperAgent,
         ]}
       >
-        <View
+        <TouchableOpacity
+          onLongPress={() => handleCopy(item.content)}
+          activeOpacity={0.8}
           style={[
             styles.bubble,
             isUser ? { backgroundColor: themeAccent } : { backgroundColor: themeBubbleAgent },
@@ -139,7 +146,12 @@ export default function App() {
           ]}
         >
           <Text style={styles.bubbleText}>{item.content}</Text>
-        </View>
+        </TouchableOpacity>
+        {!isUser && (
+          <TouchableOpacity onPress={() => handleCopy(item.content)} style={styles.copyButton}>
+            <Copy color={themePlaceholder} size={16} />
+          </TouchableOpacity>
+        )}
       </View>
     );
   };
@@ -310,6 +322,11 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     lineHeight: 22,
+  },
+  copyButton: {
+    marginLeft: 8,
+    alignSelf: 'center',
+    padding: 6,
   },
   typingIndicator: {
     flexDirection: 'row',
